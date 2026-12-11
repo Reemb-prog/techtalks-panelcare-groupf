@@ -180,3 +180,13 @@ describe("browser adapter", () => {
     expect(fetchMock.mock.calls[0][1]?.method).toBe("PATCH");
   });
 });
+
+describe("completion route", () => {
+  it("is wired to the completion service: 401 without a session, contract envelope, no-store", async () => {
+    const { POST } = await import("../../app/api/jobs/[id]/complete/route");
+    const response = await POST(new Request(`https://panelcare.test/api/jobs/${JOB}/complete`, { method: "POST", body: "{}" }), { params: Promise.resolve({ id: JOB }) });
+    expect(response.status).toBe(401);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toMatchObject({ error: { code: "UNAUTHENTICATED" } });
+  });
+});

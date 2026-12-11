@@ -1,49 +1,48 @@
-# feat(PC-S2-06): real dispatch APIs and live data in dispatch and planner screens
+# feat(PC-S2-06): add the POST /api/jobs/:id/complete route
 
-Local task ID: PC-S2-06
+Local task ID: PC-S2-06 (follow-up to #28)
 Actual Jira issue key and URL: **[FILL: Jira key and URL for PC-S2-06]**
-Sprint / member / reviewer: S2 / Mahdi Dagher (owner; code written by the assistant in Rand Al Yaman's clone at Rand's request) / **[FILL: non-author reviewer]**
-Target main | Review-ready day: December 11, 2026 | **Merge `lead/config-pc-s2-07-routes` first** (gives this task the `/api/technicians` folder)
+Sprint / member / reviewer: S2 / Mahdi Dagher (owner; written by the assistant in Rand Al Yaman's clone at Rand's request) / **[FILL: non-author reviewer]**
+Target main | Review-ready day: December 11, 2026
 
 ## User outcome and boundary
 
-- `GET /api/jobs`: filtered, paged job list with customer, site, system, city, technician and report id. Technicians always get only their own jobs, whatever the filters.
-- `GET /api/jobs/:id`: a job the caller can't see is 404.
-- `PATCH /api/jobs/:id`: one action per request (assign, unassign, reschedule, start, cancel, reactivate) with `expectedVersion`. The approved state machine runs first for clear errors, then one version-guarded update; the database trigger re-checks every transition.
-- `GET /api/technicians`: coordinators only.
-- Dispatch and planner screens use real dispatch, plan, generation and registry data when Supabase is configured, and drop the "simulated" notices; without it, the S1 mocks stay.
+Adds the contract route `POST /api/jobs/:id/complete`, which technicians use to submit a finished visit. It is a thin wrapper around `completeJob` from PC-S2-07 (#30). It could not ship with #28 because that service was not in main yet.
 
-Not in this PR: the `/api/jobs/:id/complete` route (needs PC-S2-07 merged first), switching the technician screens (PC-S2-07's folder), Playwright (PC-S3-07).
+Not changed: no service logic, contract, schema or screens.
 
 ## Approved plan and dependencies
 
-- Plan: `worklogs/PC-S2-06/plan.md`. Approval as reported by Rand on December 11; not verified in Jira.
-- Contract: unchanged (`src/types/dispatch.ts`, `jobPatchSchema`, `job-status.ts`).
-- Merged dependencies: PC-S2-01 (#26), PC-S2-03 (#27). Uses the PC-S2-04 and PC-S2-05 routes from the browser; merge those first for the planner screens to work live.
+- Plan: `worklogs/PC-S2-06/plan.md` ("Not in this PR" listed this route); the code matches the snippet in `worklogs/PC-S2-07/plan.md`.
+- Merged dependencies: PC-S2-06 (#28), config (#29), PC-S2-07 (#30).
 
 ## Test evidence (do not claim unexecuted checks)
 
-* Unit and integration (mocked PostgREST), `src/__tests__/dispatch/dispatch.test.ts`, 12 tests: filters, exact paging, labels and report id; technicians forced to own jobs; search; bad queries 400; hidden job 404; route 401 with no-store; each coordinator action sends the exact version-guarded write; technician start own job only, self-assign/others' jobs 404, cancel 403, no writes; illegal transition and stale version 409 before writing; lost race 409; past date, blank reason, unknown action 400; inactive technician and taken date as field errors; error mapping without database text; technicians coordinator-only; browser adapter.
-* Real database, test project `hbolsyvtgvhknyfilcmb`, each role impersonated, rolled back: other technician can't start Omar's job; Omar can't cancel (PT403) but starts his own; coordinator cancels, reactivates, assigns, reschedules; stale version changes nothing; inactive technician PT400; direct completion PT409; 6 audit events written.
+Tests added (docs/TESTING.md), per layer and paths covered (happy / misuse / error):
+
+* Unit: none new; the completion logic is covered by the 19 tests in `src/__tests__/inspections/inspections.test.ts` (#30).
+* Integration: `src/__tests__/dispatch/dispatch.test.ts` adds a route test: 401 without a session, contract error envelope, `Cache-Control: no-store`.
 * E2E: none (PC-S3-07).
+* Test exemption, if any, and why: none.
 
-Commands: `node scripts/ci.mjs` on Windows 11, December 11: PASS (lint, typecheck, Vitest 18 files / 184 tests, build). `node scripts/harness.mjs check` (with `CI=1`, clone set to `rand`): passes with the config from `lead/config-pc-s2-07-routes`; on main's config it flags only `src/app/api/technicians/route.ts`.
+Commands, environment and exact result for lint / TypeScript / tests / build (full `node scripts/ci.mjs` run):
+`node scripts/ci.mjs` on Windows 11, December 11: PASS (see the commit's CI run). `node scripts/harness.mjs check`: branch, sprint and owner OK; 2 changed paths plus this worklog, all allowed.
 
-Manual checks: **[FILL: after merge, coordinator assigns and reschedules a visit in /dispatch and sees it persist after reload; technician sees only their own visits]**
+Manual desktop/mobile or Impeccable critique output and screenshots for UI: not applicable, no UI change.
 
-Security/privacy: caller's own token only; no service key; RLS and the job guard trigger stay the final gate; responses carry no database text.
+Real API/DB/RLS/storage/scheduler tests for backend, when applicable: the database side (`complete_job`) was verified for PC-S2-07 (#30) on the test project, each role impersonated and rolled back.
+
+Security/privacy review and image manifest entries, if applicable: no new logic; the service checks the caller's role and job ownership and uses only the caller's token.
 
 ## Edge cases and rollback
 
-- Covered: no session, inactive account, hidden job, illegal transition, stale version, concurrent edit (lost race), past date, taken date, inactive technician, database down.
-- Rollback: revert the PR; screens fall back to mocks when Supabase isn't configured. No schema change.
+Empty/loading/error/denied/retry/concurrency: handled by the completion service (#30): replay, stale checklist, missing photos, wrong technician.
+
+Migration or rollback impact: none. Reverting removes the route; technicians could no longer submit visits.
 
 ## Where to look first
 
-- `src/lib/services/dispatch/service.ts:170`: technicians always limited to their own jobs.
-- `src/lib/services/dispatch/service.ts:233`: state machine before the write.
-- `src/lib/services/dispatch/service.ts:264`: version-guarded single update.
-- `src/features/dispatch/data-adapters.ts`: when screens switch to real data.
+- `src/app/api/jobs/[id]/complete/route.ts`: the only new code; confirm the import paths and the `params` handling.
 
 ## Human reviewer
 
@@ -53,11 +52,9 @@ Result and follow-up: **[FILL: review result]**
 Checklist:
 
 * [x] Plan written before code (human-approved if decision-level, per D11)
-* [ ] Work within allowed paths and acceptance tests (after the config PR merges)
+* [x] Work within allowed paths and acceptance tests
 * [x] Tests added for every behavior change (happy/misuse/error where relevant), without duplicate or snapshot-heavy tests
 * [x] Actual checks passed or explicitly marked Blocked
 * [x] No secrets/PII/unlicensed imagery
 * [ ] Jira linked, reviewer requested, evidence captured
 * [ ] Rebase/retest after main changed
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)

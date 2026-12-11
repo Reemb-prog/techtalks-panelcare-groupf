@@ -43,4 +43,4 @@ Review next:
 Developer to fill or decide: reviewer; Mahdi's agreement; merge order (config PR, PC-S2-02, PC-S2-04, PC-S2-05, PC-S2-07, then this); browser check after merge.
 
 ## Handoff
-Status: Review-ready after the config PR | Next: complete route + technician screens switch after PC-S2-07 merges; two-role E2E (PC-S3-07).
+Status: #28 merged. Follow-up (December 11): `src/app/api/jobs/[id]/complete/route.ts` added after PC-S2-07 merged (#30), with a route test. | Next: two-role E2E (PC-S3-07).
