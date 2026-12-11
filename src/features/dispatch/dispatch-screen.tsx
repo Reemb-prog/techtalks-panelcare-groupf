@@ -1,9 +1,9 @@
 "use client";
 
+import { useDataAdapters } from "@/features/dispatch/data-adapters";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
 import { JOB_STATUS_LABEL, JOB_STATUS_TONE, formatShortDate, relativeDay } from "@/features/dashboard/dashboard-view";
 import { Chip, CoordinatorOnly, LoadFailed, LoadingBlock, PageHeader, Panel, SimulatedNotice, buttonSecondary, captionClass, inputClass, labelClass, linkClass, useLoad } from "@/features/maintenance/ui";
 import { businessToday } from "@/lib/validations/dates";
@@ -36,7 +36,7 @@ export function DispatchScreen() {
 }
 
 function DispatchBoard() {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const router = useRouter();
   const search = useSearchParams().toString();
   const { filters, jobId, problems } = useMemo(() => parseFilters(new URLSearchParams(search)), [search]);

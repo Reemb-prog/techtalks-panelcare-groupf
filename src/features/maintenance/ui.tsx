@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ContentSkeleton } from "@/components/layout/loading-skeleton";
 import { useAdapters } from "@/components/layout/adapters-provider";
+import { liveDataConfigured } from "@/features/dispatch/data-adapters";
 import { roleHome } from "@/components/layout/nav-items";
 import type { Tone } from "@/features/dashboard/dashboard-view";
 import type { ApiErrorBody, ApiResult } from "@/types";
@@ -79,6 +80,8 @@ export function Panel({ tone, title, role, children }: { tone: Tone; title: stri
 
 /** Acceptance: the demo warns scheduling is simulated until the S2 scheduler is linked. */
 export function SimulatedNotice() {
+  // Live data (PC-S2-06): plans and visits are saved by the real scheduler, so the warning would be wrong.
+  if (liveDataConfigured()) return null;
   return (
     <aside aria-label="Simulated scheduling" className="rounded-pc-panel border border-pc-border bg-pc-info-bg px-4 py-3 text-pc-info-text sm:px-6">
       <p className="text-[length:var(--pc-type-control)] leading-[var(--pc-line-control)]">
@@ -110,7 +113,7 @@ export function useLoad<T>(load: () => Promise<ApiResult<T>>): { state: LoadStat
         if (active) setState(result.ok ? { kind: "ready", data: result.data } : { kind: "failed", status: result.status, error: result.error });
       })
       .catch(() => {
-        if (active) setState({ kind: "failed", status: 500, error: { code: "INTERNAL", message: "The mock request failed. Please try again." } });
+        if (active) setState({ kind: "failed", status: 500, error: { code: "INTERNAL", message: "The request failed. Please try again." } });
       });
     return () => {
       active = false;

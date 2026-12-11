@@ -1,8 +1,8 @@
 "use client";
 
+import { liveDataConfigured, useDataAdapters } from "@/features/dispatch/data-adapters";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
 import { formatShortDate } from "@/features/dashboard/dashboard-view";
 import type { GenerationRunResult } from "@/types";
 import { generationSummary } from "./planner-view";
@@ -10,7 +10,7 @@ import { Panel, buttonSecondary, captionClass, linkClass } from "./ui";
 
 /** Blueprint section 5: job-generation state. Runs the SIMULATED generator for all plans or one plan. */
 export function GeneratePanel({ planId, onGenerated }: { planId?: string; onGenerated?: () => void }) {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const busy = useRef(false);
   const [state, setState] = useState<{ kind: "idle" } | { kind: "running" } | { kind: "done"; result: GenerationRunResult } | { kind: "failed"; message: string }>({ kind: "idle" });
 
@@ -25,7 +25,7 @@ export function GeneratePanel({ planId, onGenerated }: { planId?: string; onGene
         onGenerated?.();
       } else setState({ kind: "failed", message: result.error.message });
     } catch {
-      setState({ kind: "failed", message: "The mock request failed. Please try again." });
+      setState({ kind: "failed", message: liveDataConfigured() ? "Generation could not run. Please try again." : "The mock request failed. Please try again." });
     } finally {
       busy.current = false;
     }
@@ -41,7 +41,7 @@ export function GeneratePanel({ planId, onGenerated }: { planId?: string; onGene
       </div>
       <div aria-live="polite">
         {state.kind === "done" && (
-          <Panel tone={state.result.conflicts.length ? "warning" : "success"} title="Simulated generation finished" role="status">
+          <Panel tone={state.result.conflicts.length ? "warning" : "success"} title={liveDataConfigured() ? "Generation finished" : "Simulated generation finished"} role="status">
             <p>{generationSummary(state.result)}</p>
             {state.result.conflicts.length > 0 && (
               <>
