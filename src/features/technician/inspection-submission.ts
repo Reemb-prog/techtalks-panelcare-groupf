@@ -9,7 +9,7 @@ import { validateChecklist, type InspectionDraft } from "./inspection-form";
 
 export type PreparedInspection = {
   completion: Omit<CompleteJobRequest, "photoIds">;
-  photos: { selectionId: string; metadata: RegisterPhotoRequest }[];
+  photos: { selectionId: string; metadata: RegisterPhotoRequest; file: Blob }[];
 };
 
 export function prepareInspection(jobId: string, template: ChecklistTemplate, draft: InspectionDraft, idempotencyKey: string) {
@@ -27,7 +27,7 @@ export function prepareInspection(jobId: string, template: ChecklistTemplate, dr
     if (!parsed.ok) {
       (fieldErrors.photoIds ??= []).push(`${file.name}: ${Object.values(parsed.error.fieldErrors ?? {}).flat()[0] ?? parsed.error.message}`);
     } else {
-      photos.push({ selectionId: id, metadata: parsed.data });
+      photos.push({ selectionId: id, metadata: parsed.data, file });
     }
   }
 
@@ -68,10 +68,12 @@ export async function submitMockInspection(
   attempt: SubmissionAttempt,
   registered: Map<string, string>,
   onProgress: (progress: Progress) => void,
+  /** Real backend (PC-S2-07): registers AND uploads the file. Mock mode registers metadata only. */
+  upload?: (metadata: RegisterPhotoRequest, file: Blob) => Promise<ApiResult<{ id: string }>>,
 ): Promise<SubmissionResult> {
   if (!attempt.request) {
     const photoIds: string[] = [];
-    for (const { selectionId, metadata } of attempt.prepared.photos) {
+    for (const { selectionId, metadata, file } of attempt.prepared.photos) {
       const priorId = registered.get(selectionId);
       if (priorId) {
         photoIds.push(priorId);
@@ -79,7 +81,7 @@ export async function submitMockInspection(
       }
       onProgress({ phase: "photo", selectionId });
       try {
-        const result = await inspections.registerPhoto(metadata);
+        const result = upload ? await upload(metadata, file) : await inspections.registerPhoto(metadata);
         if (!result.ok) return { phase: "photo", selectionId, result };
         registered.set(selectionId, result.data.id);
         photoIds.push(result.data.id);
