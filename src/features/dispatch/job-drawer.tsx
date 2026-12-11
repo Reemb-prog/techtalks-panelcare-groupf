@@ -1,8 +1,8 @@
 "use client";
 
+import { useDataAdapters } from "@/features/dispatch/data-adapters";
 import Link from "next/link";
 import { useCallback, useRef, useState, type FormEvent } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
 import { JOB_STATUS_LABEL, JOB_STATUS_TONE, formatShortDate, relativeDay } from "@/features/dashboard/dashboard-view";
 import { Chip, Dialog, FieldError, LoadFailed, LoadingBlock, Panel, buttonDanger, buttonPrimary, buttonSecondary, captionClass, inputClass, labelClass, linkClass, useLoad } from "@/features/maintenance/ui";
 import { toFieldErrors } from "@/lib/validations/errors";
@@ -21,7 +21,7 @@ export function JobDrawer({ jobId, technicians, busyJobs, today, onClose, onChan
   onClose: () => void;
   onChanged: () => void;
 }) {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const load = useCallback(() => adapters.dispatch.getJob(jobId), [adapters, jobId]);
   const { state, reload } = useLoad(load);
   const [notice, setNotice] = useState<string | null>(null);
@@ -158,7 +158,7 @@ function ActionForm({ action, job, technicians, busyJobs, today, onSaved, onRelo
   onSaved: (message: string) => void;
   onReload: () => void;
 }) {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const [technicianId, setTechnicianId] = useState(action === "assign" ? (job.technicianId ?? "") : "");
   const [scheduledDate, setScheduledDate] = useState(job.scheduledDate);
   const [reason, setReason] = useState("");
@@ -204,7 +204,7 @@ function ActionForm({ action, job, technicians, busyJobs, today, onSaved, onRelo
       setFailure(describeActionError(result.error));
       setErrors(result.error.fieldErrors ?? {});
     } catch {
-      setFailure({ message: "The mock request failed. Nothing was changed. Try again.", offerReload: false });
+      setFailure({ message: "The request failed. Nothing was changed. Try again.", offerReload: false });
     } finally {
       locked.current = false;
       setPending(false);

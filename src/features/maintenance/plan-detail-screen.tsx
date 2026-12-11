@@ -1,9 +1,9 @@
 "use client";
 
+import { liveDataConfigured, useDataAdapters } from "@/features/dispatch/data-adapters";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
 import { JOB_STATUS_LABEL, JOB_STATUS_TONE, formatShortDate, relativeDay } from "@/features/dashboard/dashboard-view";
 import { describeRecurrence } from "@/lib/adapters/maintenance/recurrence";
 import { businessToday } from "@/lib/validations/dates";
@@ -33,7 +33,7 @@ async function loadPlanBundle(adapters: Adapters, planId: string): Promise<ApiRe
 }
 
 function usePlanBundle(planId: string) {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const load = useCallback(() => loadPlanBundle(adapters, planId), [adapters, planId]);
   return useLoad(load);
 }
@@ -49,7 +49,7 @@ export function NewPlanScreen() {
 }
 
 function NewPlan() {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const router = useRouter();
   const initialSystemId = useSearchParams().get("systemId") ?? undefined;
   const load = useCallback(() => adapters.registry.listSystems({ pageSize: 100 }), [adapters]);
@@ -280,7 +280,7 @@ function PauseDialog({ plan, openJobs, jobs, today, onClose, onDone, onStale }: 
   onDone: () => void;
   onStale: () => void;
 }) {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const pausing = plan.status === "active";
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
@@ -297,7 +297,7 @@ function PauseDialog({ plan, openJobs, jobs, today, onClose, onDone, onStale }: 
       if (result.ok) onDone();
       else setError({ text: result.error.message, stale: result.error.code === "CONFLICT" });
     } catch {
-      setError({ text: "The mock request failed. Please try again.", stale: false });
+      setError({ text: "The request failed. Please try again.", stale: false });
     } finally {
       busy.current = false;
       setPending(false);
@@ -331,7 +331,7 @@ function PauseDialog({ plan, openJobs, jobs, today, onClose, onDone, onStale }: 
           )}
         </Panel>
       )}
-      <p className={captionClass}>Simulated: the change lives in this browser tab only.</p>
+      {liveDataConfigured() ? null : <p className={captionClass}>Simulated: the change lives in this browser tab only.</p>}
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={confirm} disabled={pending} className={buttonPrimary}>
           {pending ? "Saving…" : pausing ? "Pause plan" : "Resume plan"}

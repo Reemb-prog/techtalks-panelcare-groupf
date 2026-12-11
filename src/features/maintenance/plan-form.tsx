@@ -1,8 +1,8 @@
 "use client";
 
+import { useDataAdapters } from "@/features/dispatch/data-adapters";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
 import { formatShortDate, relativeDay } from "@/features/dashboard/dashboard-view";
 import { describeRecurrence } from "@/lib/adapters/maintenance/recurrence";
 import { businessToday } from "@/lib/validations/dates";
@@ -20,7 +20,7 @@ const FIELD_ELEMENT: Record<string, string> = { systemId: "plan-system", interva
 
 /** Create or edit a plan's schedule. Blueprint sections 2–4: frequency/anchor/timezone, live preview, impact warning. */
 export function PlanForm({ mode, cancelHref, onSaved }: { mode: PlanFormMode; cancelHref: string; onSaved: (plan: MaintenancePlan) => void }) {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const [today] = useState(() => businessToday(new Date(), DEFAULT_BUSINESS_TIMEZONE));
   const existing = mode.kind === "edit" ? mode.plan : null;
   const presetFor = (months: number) => (INTERVAL_PRESETS.some((preset) => preset.months === months) ? String(months) : "custom");
@@ -97,7 +97,7 @@ export function PlanForm({ mode, cancelHref, onSaved }: { mode: PlanFormMode; ca
         showErrors(result.error.fieldErrors ?? {});
       }
     } catch {
-      setMessage({ text: "The mock request failed. Your entries are still here. Try again.", reload: false });
+      setMessage({ text: "The request failed. Your entries are still here. Try again.", reload: false });
     } finally {
       if (!saved) {
         locked.current = false;

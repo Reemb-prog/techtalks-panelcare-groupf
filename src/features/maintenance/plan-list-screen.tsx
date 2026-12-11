@@ -1,8 +1,8 @@
 "use client";
 
+import { useDataAdapters } from "@/features/dispatch/data-adapters";
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
 import { formatShortDate } from "@/features/dashboard/dashboard-view";
 import { describeRecurrence } from "@/lib/adapters/maintenance/recurrence";
 import type { PlanStatus } from "@/types";
@@ -21,7 +21,7 @@ export function PlanListScreen() {
 }
 
 function PlanList() {
-  const { adapters } = useAdapters();
+  const adapters = useDataAdapters();
   const [status, setStatus] = useState<PlanStatus | "">("");
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
