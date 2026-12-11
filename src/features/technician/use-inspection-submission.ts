@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useAdapters } from "@/components/layout/adapters-provider";
 import type { FieldErrors, ServiceReport } from "@/types";
+import { createPhotoUploader } from "@/lib/services/inspections/client";
 import { describeFailure, submitMockInspection, type FailureAction, type PreparedInspection, type SubmissionAttempt } from "./inspection-submission";
 
 type SubmissionFailure = {
@@ -27,6 +28,9 @@ export function useInspectionSubmission(jobId: string) {
   const registered = useRef(new Map<string, string>());
   const attempt = useRef<SubmissionAttempt | null>(null);
   const busy = useRef(false);
+  // Real uploads only when the real inspections adapter is active; mock mode keeps registering metadata only.
+  const live = inspections.source === "api";
+  const [uploader] = useState(() => createPhotoUploader());
 
   async function run(prepared?: PreparedInspection) {
     if (busy.current || state.status === "success") return;
@@ -39,9 +43,9 @@ export function useInspectionSubmission(jobId: string) {
       const outcome = await submitMockInspection(jobId, inspections, pendingAttempt, registered.current, (progress) => {
         setRegisteredIds([...registered.current.keys()]);
         setState(progress.phase === "photo"
-          ? { status: "pending", message: "Adding photo details (demo)…", photoId: progress.selectionId }
+          ? { status: "pending", message: live ? "Uploading photo…" : "Adding photo details (demo)…", photoId: progress.selectionId }
           : { status: "pending", message: "Submitting inspection…" });
-      });
+      }, live ? uploader : undefined);
 
       if (outcome.phase === "photo") {
         setState({ status: "error", ...describeFailure("photo", outcome.result.error), photoId: outcome.selectionId });
@@ -49,7 +53,7 @@ export function useInspectionSubmission(jobId: string) {
         setState({
           status: "error",
           // Safe to retry: the report lists only the photo IDs in the final request, so a re-added photo cannot appear twice.
-          message: "Could not verify that the photo details were added. Retry to continue.",
+          message: live ? "Could not verify that the photo was uploaded. Retry to continue." : "Could not verify that the photo details were added. Retry to continue.",
           photoId: outcome.selectionId,
           photoStatusUnknown: true,
           action: "retry",
