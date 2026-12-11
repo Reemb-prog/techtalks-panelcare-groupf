@@ -181,9 +181,19 @@ function SearchForm() {
 
 /** Always-visible notice that the app runs on mock data, with the demo scenario switcher. */
 function MockBanner() {
-  const { scenario, setScenario } = useAdapters();
+  const { scenario, setScenario, mode } = useAdapters();
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
+  if (mode === "live") {
+    // Real sign-in (PC-S2-02). Screens still on mock data say so themselves until their owners switch them.
+    return (
+      <div role="region" aria-label="Release status" className="border-b border-pc-warning-text/15 bg-pc-warning-bg text-pc-warning-text">
+        <p className="px-4 py-2 text-[length:var(--pc-type-control)] leading-[var(--pc-line-control)] sm:px-6">
+          Signed in with your PanelCare account. Some screens still show sample data while the release is completed.
+        </p>
+      </div>
+    );
+  }
   return (
     <div role="region" aria-label="Mock mode" className="border-b border-pc-warning-text/15 bg-pc-warning-bg text-pc-warning-text">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-[length:var(--pc-type-control)] leading-[var(--pc-line-control)] sm:px-6">
