@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
+import { useTechnicianAdapters } from "./data-adapters";
 import { ChecklistFields, checklistFieldId } from "@/components/technician/checklist-fields";
 import { PhotoEvidence } from "@/components/technician/photo-evidence";
 import { InspectionReview } from "@/components/technician/inspection-review";
@@ -19,7 +19,7 @@ type JobInspectionProps = {
 };
 
 export function JobInspection({ jobId, draft, setDraft, submission, onReload }: JobInspectionProps) {
-  const { adapters: { inspections } } = useAdapters();
+  const { inspections } = useTechnicianAdapters();
   const load = useCallback(() => inspections.getChecklistTemplate(), [inspections]);
   const stepFocusPending = useRef(false);
   const focusStepHeading = useCallback((heading: HTMLHeadingElement | null) => {

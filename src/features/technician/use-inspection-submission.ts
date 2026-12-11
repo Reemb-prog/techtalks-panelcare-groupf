@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
+import { useTechnicianAdapters } from "./data-adapters";
 import type { FieldErrors, ServiceReport } from "@/types";
 import { createPhotoUploader } from "@/lib/services/inspections/client";
 import { describeFailure, submitMockInspection, type FailureAction, type PreparedInspection, type SubmissionAttempt } from "./inspection-submission";
@@ -22,7 +22,7 @@ export type InspectionSubmissionState =
   | { status: "success"; report: ServiceReport };
 
 export function useInspectionSubmission(jobId: string) {
-  const { adapters: { dispatch, inspections } } = useAdapters();
+  const { dispatch, inspections } = useTechnicianAdapters();
   const [state, setState] = useState<InspectionSubmissionState>({ status: "idle" });
   const [registeredIds, setRegisteredIds] = useState<string[]>([]);
   const registered = useRef(new Map<string, string>());

@@ -63,7 +63,7 @@ export function JobQuery<T>({ load, loadingMessage, loadingLayout = "detail", er
   if (result.error.code === "UNAUTHENTICATED") {
     return (
       <div role="alert" className={panel}>
-        <h2 className="font-semibold">Demo session expired</h2>
+        <h2 className="font-semibold">Session expired</h2>
         <p>Sign out and sign in again to continue.</p>
       </div>
     );
