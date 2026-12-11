@@ -272,7 +272,7 @@
     "startDay": 3,
     "prDay": 9,
     "dependsOn": ["PC-S2-01"],
-    "paths": ["src/app/api/inspections/","src/app/api/reports/","src/lib/services/inspections/","src/lib/services/reports/","src/__tests__/inspections/","src/features/technician/","src/lib/adapters/inspections/","src/app/technician/","src/app/(dashboard)/reports/"],
+    "paths": ["src/app/api/inspections/","src/app/api/photos/","src/app/api/checklist-template/","src/app/api/reports/","src/lib/services/inspections/","src/lib/services/reports/","src/__tests__/inspections/","src/features/technician/","src/lib/adapters/inspections/","src/app/technician/","src/app/(dashboard)/reports/"],
     "acceptance": ["Assigned technician can save and submit structured checklist with readings, photo refs and confirmation","Image size/type/auth constraints enforced in private storage; one report per completed job","Duplicate submit idempotent, partial file failure recoverable, unauthorized retrieval denied","Technician views only assigned jobs, submits checklist, photos and confirmation against real backend","Report survives refresh and coordinator can view it","Network failure, repeat click, inaccessible photo and validation messages behave safely","Early start (D3 until PC-S2-01 merges): build handlers, validation and unit tests against the frozen PC-S1-03 contract and the D2 schema freeze (docs/data/schema-freeze.md); run DB-backed integration tests only after PC-S2-01 merges"],
     "test": "Real storage policy tests, report integrity tests and invalid upload cases; Real two-role E2E on phone viewport",
     "absorbs": ["PC-S3-04"],
