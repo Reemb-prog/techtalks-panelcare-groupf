@@ -3,14 +3,21 @@
 import Link from "next/link";
 import { ContentSkeleton } from "@/components/layout/loading-skeleton";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAdapters } from "@/components/layout/adapters-provider";
+import { createApiRegistryAdapter } from "@/lib/services/registry/api-adapter";
 import { RegistryForm, type Field } from "@/components/registry/registry-form";
 import css from "@/components/registry/registry.module.css";
 import { createComponentSchema, createCustomerSchema, createSiteSchema, createSystemSchema } from "@/lib/validations/registry";
 import { COMPONENT_TYPES, type ApiResult, type Component, type CustomerDetail, type Paginated, type SiteWithSystems, type SystemDetail } from "@/types";
 
 type Area = "customers" | "systems";
+
+function useRegistry() {
+  const { adapters } = useAdapters();
+  const apiConfigured = process.env.NEXT_PUBLIC_PANELCARE_API === "true" || Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  return useMemo(() => apiConfigured ? createApiRegistryAdapter() : adapters.registry, [adapters, apiConfigured]);
+}
 const customerFields: Field[] = [
   { name: "displayName", label: "Customer name" },
   { name: "contactEmail", label: "Email", type: "email", optional: true },
@@ -60,7 +67,7 @@ function Query<T>({ load, layout = "detail", children }: { load: () => Promise<A
     const publish = (result: ApiResult<T>) => {
       if (active) setResponse({ load, version: dataVersion, retry, result });
     };
-    void load().then(publish).catch(() => publish({ ok: false, status: 500, error: { code: "INTERNAL", message: "The mock request failed." } }));
+    void load().then(publish).catch(() => publish({ ok: false, status: 500, error: { code: "INTERNAL", message: "The registry request failed." } }));
     return () => { active = false; };
   }, [load, dataVersion, retry]);
 
@@ -99,7 +106,7 @@ function Results<T>({ data, page, setPage, query, clear, render }: {
 }
 
 function ListScreen({ area }: { area: Area }) {
-  const { adapters: { registry } } = useAdapters();
+  const registry = useRegistry();
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -125,7 +132,7 @@ function ListScreen({ area }: { area: Area }) {
 }
 
 function NewCustomer() {
-  const { adapters: { registry } } = useAdapters();
+  const registry = useRegistry();
   const router = useRouter();
   return <Screen title="New customer" action={<Action href="/customers">Customers</Action>}>
     <RegistryForm fields={customerFields} schema={createCustomerSchema} save={registry.createCustomer}
@@ -166,7 +173,7 @@ function SiteDetail({ site, base }: { site: SiteWithSystems; base: string }) {
 }
 
 function RegisterSystem({ site, customer }: { site: SiteWithSystems; customer: CustomerDetail }) {
-  const { adapters: { registry } } = useAdapters();
+  const registry = useRegistry();
   const router = useRouter();
   const [componentCount, setComponentCount] = useState(0);
   const componentInputs = Array.from({ length: componentCount }, (_, index) => componentFields.map(field => ({
@@ -198,7 +205,7 @@ function RegisterSystem({ site, customer }: { site: SiteWithSystems; customer: C
 }
 
 function CustomerRoutes({ parts }: { parts: string[] }) {
-  const { adapters: { registry } } = useAdapters();
+  const registry = useRegistry();
   const router = useRouter();
   const [id, sites, siteId, systems, create] = parts;
   const load = useCallback(() => registry.getCustomer(id), [registry, id]);
@@ -255,7 +262,7 @@ function SystemDetails({ system }: { system: SystemDetail }) {
 }
 
 function SystemRoutes({ parts }: { parts: string[] }) {
-  const { adapters: { registry } } = useAdapters();
+  const registry = useRegistry();
   const router = useRouter();
   const [id, components, componentId, action] = parts;
   const load = useCallback(() => registry.getSystem(id), [registry, id]);
