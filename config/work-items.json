@@ -253,7 +253,7 @@
     "startDay": 7,
     "prDay": 10,
     "dependsOn": ["PC-S2-01","PC-S2-03","PC-S2-04"],
-    "paths": ["src/app/api/jobs/","src/lib/services/dispatch/","src/__tests__/dispatch/","src/features/maintenance/","src/features/dispatch/","src/lib/adapters/maintenance/","src/lib/adapters/dispatch/"],
+    "paths": ["src/app/api/jobs/","src/app/api/technicians/","src/lib/services/dispatch/","src/__tests__/dispatch/","src/features/maintenance/","src/features/dispatch/","src/lib/adapters/maintenance/","src/lib/adapters/dispatch/"],
     "acceptance": ["Coordinator can assign and reschedule permitted future jobs","Technician sees assigned subset only and cannot self-assign","State transitions and conflicting updates return correct error semantics","Plan saves, 90-day generation, pause/resume, assignments and status persist across sessions","Preview uses same recurrence policy as backend and displays conflict outcomes","Develop and test against seeded jobs from the PC-S2-01 seed; does not wait for the PC-S2-05 recurrence generator (generator-created jobs are verified in PC-S3-07)"],
     "test": "Cross-role job API integration tests; Live-plan and duplicate-playwright checks with isolated fixtures",
     "absorbs": ["PC-S3-03"],
