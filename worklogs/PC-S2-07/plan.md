@@ -61,4 +61,4 @@ Review next:
 Developer to fill or decide: merge order (config PR first); reviewer; Tarek's agreement; D07 photo retention before real customer photos; who adds the complete route (PC-S2-06) and the provider switch.
 
 ## Handoff
-Status: Review-ready after the config PR | Next: PC-S2-06 adds the complete route and jobs API; then switch the provider to real inspections and dispatch adapters and run the two-role E2E (PC-S3-07).
+Status: #30 merged. Follow-up (December 11): technician screens switched to real data (`src/features/technician/data-adapters.ts`; job list, job details, start, checklist, submission and report use the real dispatch and inspections adapters when Supabase is configured); "demo" wording removed from the session-expired and permission messages. | Next: real two-role check on a phone (PC-S3-07).

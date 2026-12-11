@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useAdapters } from "@/components/layout/adapters-provider";
+import { useTechnicianAdapters } from "./data-adapters";
 import { JobDate, JobStatusBadge } from "@/components/technician/job-summary";
 import { JobQuery } from "./job-query";
 
 export function JobList() {
-  const { adapters: { dispatch }, auth, dataVersion } = useAdapters();
+  const { auth, dataVersion } = useAdapters();
+  const { dispatch } = useTechnicianAdapters();
   const [pagination, setPagination] = useState({ page: 1, version: dataVersion });
   const page = pagination.version === dataVersion ? pagination.page : 1;
   const load = useCallback(() => dispatch.listJobs({ page }), [dispatch, page]);

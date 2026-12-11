@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAdapters } from "@/components/layout/adapters-provider";
+import { useTechnicianAdapters } from "./data-adapters";
 import { JobDate, JobStatusBadge } from "@/components/technician/job-summary";
 import type { JobListItem } from "@/types";
 import type { InspectionDraft } from "./inspection-form";
@@ -13,7 +13,7 @@ import { useInspectionSubmission } from "./use-inspection-submission";
 const LEAVE_MESSAGE = "Leave this job? Your unsent changes will be lost.";
 
 export function JobDetails({ jobId }: { jobId: string }) {
-  const { adapters: { dispatch } } = useAdapters();
+  const { dispatch } = useTechnicianAdapters();
   const [draft, setDraft] = useState<InspectionDraft>({
     answers: {}, notes: "", photos: [], step: "checklist", customerName: "", acknowledged: false,
   });
@@ -161,7 +161,7 @@ export function JobDetails({ jobId }: { jobId: string }) {
             )}
             {reportId && (
               <section className="space-y-3 rounded-pc-card border border-pc-border bg-pc-surface p-5">
-                {submission.state.status === "success" && <p role="status" className="font-semibold">Inspection completed (demo).</p>}
+                {submission.state.status === "success" && <p role="status" className="font-semibold">{dispatch.source === "api" ? "Inspection completed." : "Inspection completed (demo)."}</p>}
                 <Link href={`/technician/reports/${reportId}`} className="inline-flex min-h-[var(--pc-control-min-height)] items-center rounded-pc-control bg-pc-primary px-4 font-semibold text-pc-on-primary hover:bg-pc-primary-hover">
                   View Service Report
                 </Link>

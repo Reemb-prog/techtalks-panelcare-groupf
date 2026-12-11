@@ -17,7 +17,7 @@ export default function TechnicianLayout({ children }: { children: ReactNode }) 
             ) : (
               <section className="max-w-xl space-y-3 rounded-pc-card border border-pc-border bg-pc-surface p-5">
                 <h1 className="text-2xl font-bold">Permission denied</h1>
-                <p>This area is for demo technicians.</p>
+                <p>This area is for technicians.</p>
                 <Link className="inline-flex min-h-[var(--pc-control-min-height)] items-center rounded-pc-control font-semibold text-pc-primary underline" href="/dashboard">
                   Back to dashboard
                 </Link>

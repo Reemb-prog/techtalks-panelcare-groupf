@@ -262,3 +262,20 @@ describe("browser photo uploader", () => {
     expect(await createPhotoUploader(fetchMock)(meta, new Blob(["abc"]))).toMatchObject({ ok: true, data: { id: PHOTO } });
   });
 });
+
+describe("browser inspections adapter", () => {
+  it("calls the contract routes the technician screens now use", async () => {
+    const { createApiInspectionsAdapter } = await import("../../lib/services/inspections/client");
+    const fetchMock = vi.fn<typeof fetch>(async () => json({}));
+    const adapter = createApiInspectionsAdapter(fetchMock);
+    await adapter.getChecklistTemplate();
+    await adapter.completeJob(JOB, completion() as never);
+    await adapter.getReport(REPORT);
+    expect(adapter.source).toBe("api");
+    expect(fetchMock.mock.calls.map(([url, init]) => `${init?.method ?? "GET"} ${String(url)}`)).toEqual([
+      "GET /api/checklist-template",
+      `POST /api/jobs/${JOB}/complete`,
+      `GET /api/reports/${REPORT}`,
+    ]);
+  });
+});

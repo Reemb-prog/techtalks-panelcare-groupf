@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { useAdapters } from "@/components/layout/adapters-provider";
+import { useTechnicianAdapters } from "./data-adapters";
 import { ReportContent } from "@/components/technician/report-content";
 import { reportPhotoUrl } from "@/lib/services/inspections/client";
 import type { ServiceReport as Report } from "@/types";
 import { JobQuery } from "./job-query";
 
 export function ServiceReport({ reportId }: { reportId: string }) {
-  const { adapters: { inspections }, auth } = useAdapters();
+  const { auth } = useAdapters();
+  const { inspections } = useTechnicianAdapters();
   const load = useCallback(() => inspections.getReport(reportId), [inspections, reportId]);
   const coordinator = auth.status === "signed-in" && auth.session.role === "coordinator";
 
