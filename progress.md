@@ -1,42 +1,53 @@
 # Integration progress (lead maintained)
 
-Date: 2026-11-22 (Sprint 1, day 3 of 12)
-Current phase: S1, UX and mock frontend (Nov 20 – Dec 1), approved four-week plan (D03, CR-01).
-Source of status: merged PR evidence on main and actual Jira states, not self-reported assistant success.
+Date: 2026-12-15, two days after the planned S2 end (Dec 13).
+Current phase: S2 close-out: release items PC-S3-07, PC-S3-08 and PC-S3-09 are not started.
+Source of status: merged PR evidence on main (c794e8e) and the Jira states read on 2026-12-15. Assistant success reports do not count as evidence.
 
-## Done (merged to main and Done in Jira)
+## Done (merged to main)
 
-| Item | Jira | Owner | Evidence |
+| Item | Jira (state on Dec 15) | Owner | Evidence |
 | --- | --- | --- | --- |
-| PC-S1-01 Next.js scaffold and quality gates | KAN-13 Done | Reem | Merged ae9decd; lint, typecheck, Vitest, build and Playwright config in place |
-| PC-S1-02 Design blueprint and CSS tokens | KAN-14 Done | Mahdi | Merged 7ec48e2 and 9ba5934; not yet reviewed against the S1-05 token wiring |
-| PC-S1-03 Typed contract, validation, mock adapters | KAN-15 Done | Rand | Merged 458c6a4; contract frozen (docs/CONTRACTS.md) |
-| PC-S1-04 Technician flow and checklist content map | KAN-16 Done | Tarek | Merged 2e45956; contract-alignment follow-up merged ff40f3c (PR #15) |
+| PC-S1-01 … PC-S1-09 (mock UI, UX signoff, contract freeze) | KAN-13 … KAN-21 Done | all | Merged through 1166d58 |
+| PC-S2-01 Schema, RLS, auth roles, seed | KAN-22 **To Do (stale)** | Rand | PR #26 |
+| PC-S2-02 Server session and live login | KAN-23 **To Do (stale)** | Reem | PR #31 |
+| PC-S2-03 Registry APIs and live screens | KAN-24 Done | Mahdi | PR #27 |
+| PC-S2-04 Plan APIs (reduced) | KAN-25 **To Do (stale)** | Reem | PR #32 |
+| PC-S2-05 90-day scheduler | KAN-26 **To Do (stale)** | Rand | PR #33 |
+| PC-S2-06 Dispatch APIs and live planner | KAN-27 Done | Mahdi | PRs #28, #34 |
+| PC-S2-07 Inspections, photos, reports, live technician flow | KAN-28 **To Do (stale)** | Tarek | PRs #30, #35 |
 
-Verified 2026-11-22 on lead/config (main 9ba5934 plus the Next.js upgrade): `node scripts/ci.mjs` passed (lint, typecheck, 8 files / 100 Vitest tests, build) and the Playwright desktop home spec passed.
+Verified 2026-12-15 on main c794e8e: `node scripts/ci.mjs` passed (lint, typecheck, unit/contract tests, production build). Not covered by that run: browser E2E, the database, storage and the deployment.
 
 ## In progress
 
-| Item | Jira | Owner | PR day | Note |
-| --- | --- | --- | --- | --- |
-| PC-S1-05 Coordinator shell and mock login | KAN-17 In Progress | Reem | D6 (Nov 25) | Branch s1/reem/pc-s1-05 pushed with plan (started Nov 22, ahead of D5, lead decision); awaiting Mahdi's plan approval before coding |
+| Item | Jira | Owner | Note |
+| --- | --- | --- | --- |
+| PC-S3-06 Scheduler stress and migration rehearsal | KAN-33 To Do, still titled "(DEFERRED)" | Mahdi (started by Rand) | PR #36 merged as work in progress before the config change (CR-02). Stress test and rehearsal passed on the isolated test project. Left: two-session concurrency run, `docs/test-results/scheduler.md`, a Vitest test for the rehearsal generator. |
 
-## Decisions and process changes this sprint
+## Not started (S2 release items, past due)
 
-* D04 (single company, two roles) and D05 (Asia/Beirut, month-end clamp, half-open 90-day window) approved and encoded in the frozen contract.
-* D12 testing and review policy (docs/TESTING.md): tests ship with every behavior change; affected-only runs while iterating; assistants end each run with a developer review guide.
-* PRs are written in full by the assistant (CLAUDE.md): no drafts or unfilled templates; only human-only details are left as `[FILL: ...]`.
-* PC-S1-05 scope (2026-11-22, Reem): adds `src/app/page.tsx` and `src/app/__e2e__/home.spec.ts` so `/` can redirect into the mock sign-in instead of showing the PC-S1-01 scaffold. PC-S1-01 is Done; no other task owns these paths.
-* Next.js upgraded 15.5.4 → 15.5.29 security backport (critical advisories cleared). Deferred advisories are listed in session-handoff.md.
+| Item | Jira | Owner | Blocked by |
+| --- | --- | --- | --- |
+| PC-S3-08 Vercel/Supabase demo with rollback | KAN-30 To Do | Reem | Human steps: apply the 4 migrations to the demo database, set the Supabase env vars in Vercel, turn on leaked-password protection. Deploy needs explicit authorization (D08 still Conditional). |
+| PC-S3-07 Cross-role E2E smoke | KAN-29 To Do | Tarek | A running backend (the demo or a local Supabase) |
+| PC-S3-09 Final acceptance and release signoff | KAN-31 To Do | Reem | PC-S3-06, PC-S3-07, PC-S3-08 |
+
+## Decisions and process changes
+
+* CR-02 (2026-12-15): PC-S3-06 brought back into S2 after the fact. Owner changed to Mahdi for the follow-up.
+* Process gap: PR #36 was merged while still marked work in progress and before its config PR. Merges need the config change first and a review-ready description with no `[FILL]` left.
+* Process gap: Jira lags main by five items. Move items to Done when they merge.
 
 ## Failed or blocked
 
-* Nothing failed on main.
-* Process gaps to tighten: KAN-14 was ticked complete before the code existed, and the first PC-S1-04 PR's review outcome was not recorded. PR descriptions were left empty.
-* No Supabase or Vercel environment exists yet (S2 scope).
+* Nothing failing on main.
+* The schedule has slipped: S2 ended Dec 13 and the demo, E2E smoke and signoff are still open. The lead needs to set a new end date (a change to D03) or accept a partial release.
+* Open decisions that block release: D08 hosting terms (Conditional), D07 image storage policy (Needs review), D06 Tarek concurrence, D10 PR approval policy (Proposed).
 
 ## Next
 
-* Reem starts PC-S1-05 from current main (`node scripts/harness.mjs start PC-S1-05`); Mahdi reviews.
-* Visual-direction approval by Reem before PC-S1-06/07/08 screen work.
-* Everyone runs `npm ci` after pulling (zod 4 and the Next.js upgrade).
+1. Merge this lead PR. Then Mahdi runs `node scripts/harness.mjs start PC-S3-06` from main and finishes the items listed above. Tarek reviews.
+2. Reem: PC-S3-08 deploy steps, followed by a phone test on the demo URL.
+3. Tarek: PC-S3-07 smoke run against the demo.
+4. Reem: PC-S3-09 signoff. Move the Jira items to Done as their PRs merge.

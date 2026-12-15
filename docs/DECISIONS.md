@@ -49,6 +49,21 @@ Do not overwrite history or mark unexecuted tests as passed. For minor copy/UI s
 * **Rollback:** revert the implementing PR. Jira state is recorded in docs/jira/sync-log.md.
 * **Risks:** S2 is 37 points against roughly 32 of capacity. Photo upload in PC-S2-07 is a stretch goal.
 
+### CR-02: PC-S3-06 brought back from the backlog (recorded after the fact)
+
+* **Date / proposer / signoff:** approved by Reem on 2026-12-11, as reported by Rand. Recorded on 2026-12-15 / Reem (lead). Tarek reviews the follow-up PR.
+* **Old approach:** CR-01 deferred PC-S3-06 (scheduler stress timing and migration rehearsal) to the backlog, past Dec 13.
+* **New approach:** PC-S3-06 is scheduled in S2 (D12). It is evidence that the scheduler and migrations are safe to apply to the demo database before PC-S3-08. "Staging" in the acceptance criteria becomes the isolated test project, because CR-01 dropped staging. Rand started it; Mahdi owns the follow-up.
+* **Process deviation:** PR #36 (`s2/rand/pc-s3-06`) merged to main before this config change and while still work in progress. The PR ownership check could not have passed against the old config. Nothing is reverted: the PR adds SQL and Node test scripts only. Every script ends in an exception, so nothing persists. No app code, contract or schema changed.
+* **Still open on PC-S3-06 (Mahdi, follow-up branch):**
+  * the two-session concurrency run of `supabase/tests/scheduler_concurrency.sql`, with wait time recorded
+  * `docs/test-results/scheduler.md` with the stress and rehearsal numbers
+  * a Vitest test for the rehearsal generator in `src/__tests__/scheduler/`
+  * the `[FILL]` left in `worklogs/PC-S3-06/pr.md`
+* **Affected:** config/work-items.json (PC-S3-06 un-deferred, owner changed to mahdi so `harness start` works for the follow-up). Jira KAN-33 needs its "(DEFERRED)" title, sprint and assignee updated by the lead.
+* **Rollback:** revert this PR. The merged scripts stay valid either way.
+* **Risks:** none to app behaviour. It adds work while S2 is already past its Dec 13 end (see progress.md).
+
 ## Open decision template
 
 ID / date / proposer / impacted work items / old approach / alternatives / recommendation / risks / signoff person / decision date / implementation PR / rollback evidence.

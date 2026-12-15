@@ -54,7 +54,7 @@ S2 combines the original S2 (backend) and S3 (integration and release) work. Eac
 ## Deferred past December 13 (backlog, not scheduled)
 
 * PC-S3-05 live dashboard and warranty visibility (the dashboard stays clearly labelled mock).
-* PC-S3-06 scheduler stress timing and migration rehearsal (golden-date tests moved into PC-S2-05).
+* ~~PC-S3-06 scheduler stress timing and migration rehearsal~~: brought back into S2 by CR-02 (2026-12-15); golden-date tests stay in PC-S2-05.
 * From reduced items: plan edit-conflict and schedule-revision rules (PC-S2-04); full accessibility/Impeccable audit and user validation (PC-S3-07); separate staging environment (PC-S3-08).
 * P1 fault tickets stay frozen until P0 is demonstrably done.
 
