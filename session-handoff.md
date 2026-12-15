@@ -23,6 +23,8 @@ Notes for the next session:
   * turn on leaked-password protection in Supabase Auth
   * write down the rollback, then run the phone test
 * PC-S3-06: CR-02 un-defers it. Mahdi finishes it on `s2/mahdi/pc-s3-06`; the list of what is left is in `worklogs/PC-S3-06/plan.md`.
+* seed.sql password: the placeholder is restored by the lead PR. **Still to do by hand:** change the demo-account passwords on the isolated test project hbolsyvtgvhknyfilcmb, and on any other project seeded before Dec 15. Rewriting git history is not planned, because the value is already public and rotating it is the real fix.
+* PC-S3-08 is on `s2/reem/pc-s3-08` (cron route, vercel.json, runbooks). It is review-ready with Rand as reviewer. After merge, Reem runs docs/deployment/vercel-demo.md.
 * Jira is stale. Move KAN-22, 23, 25, 26 and 28 to Done (merged). Rename KAN-33, drop "(DEFERRED)", put it in sprint 2 and assign it to Mahdi.
 * `origin/s2/rand/pc-s2-01` has one unmerged commit (5ab4da3, PR description text only). It is safe to delete with the branch.
 * Dependencies deferred since Nov 22 (Vitest 4, Next 16): decide whether they need revisiting before the public demo.

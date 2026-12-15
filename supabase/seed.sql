@@ -8,7 +8,7 @@
 
 begin;
 
-select set_config('panelcare.demo_password', 'Techtalks1234$', true);
+select set_config('panelcare.demo_password', 'CHANGE-ME', true);
 
 do $$
 begin
