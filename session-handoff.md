@@ -1,17 +1,29 @@
 # Lead session handoff
 
-Updated: 2026-11-22 by Reem (lead) with Claude.
-Repository: GitHub Reemb-prog/techtalks-panelcare-groupf (moved from Reemb-prog/PanelCare). Jira: project KAN.
-Main: ff40f3c (PC-S1-01 to PC-S1-04 merged). Lead branch: lead/config (governance, docs, config only; never app code under src/).
+Updated: 2026-12-15 by Reem (lead) with Claude.
+Repository: GitHub Reemb-prog/techtalks-panelcare-groupf. Jira: project KAN.
+Main: c794e8e. All S1 and S2 build items are merged (PRs #26–#36). Lead branch: lead/config (governance, docs, config only; never app code under src/).
 
-Active lead task: PC-S1-05 coordinator shell (KAN-17, In Progress in Jira), no branch yet. Earliest start D5 (Nov 24).
+Active lead tasks: PC-S3-08 demo deployment (KAN-30) and PC-S3-09 release signoff (KAN-31). Both are To Do with no branch. S2 ended Dec 13, so these are past due.
 
-Open decisions: D02 provider (Proposed), D06 customer confirmation (Proposed, Tarek, S1 UX signoff), D07 image storage policy (Needs review, before S2), D08 hosting terms (Conditional, before deploy), D10 PR approval policy (Proposed).
+Open decisions:
+* D02 provider (Proposed, but Supabase and Vercel are what was built)
+* D06 Tarek concurrence
+* D07 image storage policy (Needs review; private photo storage is already merged)
+* D08 hosting terms (Conditional, must be settled before deploy)
+* D10 PR approval policy (Proposed)
+* New: a new deadline or acceptance of a partial release (a change to D03)
 
-Blockers: none. PC-S1-02 and PC-S1-04 merged on Nov 21; PC-S1-05 dependencies are met.
+Blockers: PC-S3-07 and PC-S3-09 wait on the demo deploy (PC-S3-08). That deploy waits on human-only steps.
 
 Notes for the next session:
-* PC-S1-05 plan should cover: a client-side provider holding one `createMockAdapters()` instance, mock role kept in sessionStorage (in-memory sessions are lost on reload), a visible "mock" label on role selection, dashboard numbers from `adapters.dashboard.getStats()`, and the slow/error/empty/denied mock scenarios for loading, error and empty states.
-* Small follow-ups for Rand, not blocking: `simulate()` in src/lib/adapters/mock/runtime.ts passes a possibly-null session as `Session` to signed-out handlers; three files in src/lib (recurrence.ts, job-status.ts, dates.ts) start with a UTF-8 BOM. Rand should also tick the acceptance checkboxes in worklogs/PC-S1-03/plan.md.
-* Dependencies (2026-11-22): Next.js and eslint-config-next moved from 15.5.4 to the 15.5.29 security backport, clearing the critical Next.js advisories (incl. RCE) and sharp. Still open, each needing a major upgrade, deliberately deferred: Vitest 3 dev-only advisories (tinypool, @vitest/mocker; test runner only, never shipped) need Vitest 4+; PostCSS 8.4.31 bundled inside Next (build-time, our own CSS only) needs Next 16. Revisit Next 16 before the S2 demo deploy (PC-S3-08).
-* Next human action: review and merge the lead PR from lead/config, then start PC-S1-05 from updated main.
+* PC-S3-08 human steps:
+  * apply the 4 migrations in `supabase/migrations/` to the demo Supabase project (not the isolated test project hbolsyvtgvhknyfilcmb)
+  * add the Supabase URL and keys in Vercel
+  * turn on leaked-password protection in Supabase Auth
+  * write down the rollback, then run the phone test
+* PC-S3-06: CR-02 un-defers it. Mahdi finishes it on `s2/mahdi/pc-s3-06`; the list of what is left is in `worklogs/PC-S3-06/plan.md`.
+* Jira is stale. Move KAN-22, 23, 25, 26 and 28 to Done (merged). Rename KAN-33, drop "(DEFERRED)", put it in sprint 2 and assign it to Mahdi.
+* `origin/s2/rand/pc-s2-01` has one unmerged commit (5ab4da3, PR description text only). It is safe to delete with the branch.
+* Dependencies deferred since Nov 22 (Vitest 4, Next 16): decide whether they need revisiting before the public demo.
+* Next human action: review and merge the lead PR from lead/config.

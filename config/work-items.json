@@ -352,19 +352,18 @@
   {
     "id": "PC-S3-06",
     "jiraKey": "KAN-33",
-    "sprint": null,
+    "sprint": "S2",
     "epic": "Quality",
     "title": "End-to-end scheduler stress and migration rehearsal",
-    "owner": "rand",
+    "owner": "mahdi",
     "reviewer": "tarek",
     "points": 3,
-    "startDay": null,
-    "prDay": null,
+    "startDay": 12,
+    "prDay": 12,
     "dependsOn": ["PC-S2-06"],
     "paths": ["src/__tests__/scheduler/","supabase/tests/","docs/test-results/scheduler.md"],
-    "acceptance": ["No duplicates or corrupt completed history; capture timings and SQL evidence","Rehearse database backup/export and migration on staging"],
+    "acceptance": ["No duplicates or corrupt completed history; capture timings and SQL evidence","Rehearse database backup/export and migration on the isolated test project (staging was dropped by CR-01)"],
     "test": "Golden fixtures, concurrent-run integration tests and migration rehearsal",
-    "deferred": true,
-    "planChange": "DEFERRED: golden-date tests moved into PC-S2-05; stress timing and migration rehearsal remain here."
+    "planChange": "Re-planned into S2 by CR-02: started by Rand (PR #36, merged as work in progress), finished by Mahdi on a follow-up branch. Golden-date tests stay in PC-S2-05."
   }
 ]
