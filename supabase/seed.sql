@@ -2,13 +2,14 @@
 -- Same people, records and UUIDs as the S1 fixtures (src/lib/fixtures/data.ts). Everything is invented:
 -- example.com emails, placeholder phone numbers, fictional manufacturers.
 --
--- BEFORE RUNNING: in the SQL editor (not in this file), replace CHANGE-ME on the next line with a demo
--- password of at least 12 characters. It is used for all demo accounts. Never commit a real value.
+-- Demo password: the committed value on the next line is a PUBLIC, throwaway password for synthetic accounts,
+-- by lead decision (Reem, 2026-12-15). It is used for all demo accounts. For any internet-facing demo, replace it
+-- in the SQL editor before running (docs/deployment/vercel-demo.md), or change the accounts' passwords afterwards.
 -- Safe to run twice: existing rows are kept.
 
 begin;
 
-select set_config('panelcare.demo_password', 'Techtalks1234$', true);
+select set_config('panelcare.demo_password', 'password1234', true);
 
 do $$
 begin
