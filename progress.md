@@ -37,7 +37,7 @@ Verified 2026-12-15 on main c794e8e: `node scripts/ci.mjs` passed (lint, typeche
 
 * CR-02 (2026-12-15): PC-S3-06 brought back into S2 after the fact. Owner changed to Mahdi for the follow-up.
 * Process gap: PR #36 was merged while still marked work in progress and before its config PR. Merges need the config change first and a review-ready description with no `[FILL]` left.
-* Security fix (2026-12-15, lead PR): `supabase/seed.sql` had a real demo password committed in place of `CHANGE-ME` (PC-S2-01, f60007f). The placeholder is restored, so the seed's guard now refuses to run until a password is typed in the SQL editor. The old value remains in git history and must be treated as public. Any project seeded with it must have its demo-account passwords changed.
+* Seed password (2026-12-15, lead decision): `supabase/seed.sql` now commits the public throwaway demo password `password1234` for the synthetic accounts, replacing the different value committed in PC-S2-01 (f60007f). The 12-character guard is unchanged. Accounts on projects seeded before today still have the old password until they are changed or reseeded. The deploy runbook still asks for a different password on the internet-facing demo.
 * Process gap: Jira lags main by five items. Move items to Done when they merge.
 
 ## Failed or blocked

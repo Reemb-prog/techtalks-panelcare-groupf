@@ -23,7 +23,7 @@ Notes for the next session:
   * turn on leaked-password protection in Supabase Auth
   * write down the rollback, then run the phone test
 * PC-S3-06: CR-02 un-defers it. Mahdi finishes it on `s2/mahdi/pc-s3-06`; the list of what is left is in `worklogs/PC-S3-06/plan.md`.
-* seed.sql password: the placeholder is restored by the lead PR. **Still to do by hand:** change the demo-account passwords on the isolated test project hbolsyvtgvhknyfilcmb, and on any other project seeded before Dec 15. Rewriting git history is not planned, because the value is already public and rotating it is the real fix.
+* seed.sql password: by lead decision it is now the public throwaway `password1234` (lead PR). Seeding only inserts missing users, so existing accounts on hbolsyvtgvhknyfilcmb keep their old password until they are changed in Supabase Auth. For the Vercel demo, the runbook still says to type a different password in the SQL editor. If you would rather use password1234 there too, record that decision in the runbook's evidence line.
 * PC-S3-08 is on `s2/reem/pc-s3-08` (cron route, vercel.json, runbooks). It is review-ready with Rand as reviewer. After merge, Reem runs docs/deployment/vercel-demo.md.
 * Jira is stale. Move KAN-22, 23, 25, 26 and 28 to Done (merged). Rename KAN-33, drop "(DEFERRED)", put it in sprint 2 and assign it to Mahdi.
 * `origin/s2/rand/pc-s2-01` has one unmerged commit (5ab4da3, PR description text only). It is safe to delete with the branch.
