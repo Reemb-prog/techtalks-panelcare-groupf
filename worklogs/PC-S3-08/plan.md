@@ -2,7 +2,7 @@
 
 Sprint: S2 | Owner: reem | Reviewer: rand
 Jira key: KAN-30 | PR: not opened (the assistant writes it when it is review-ready) | Planned start D8, review-ready day D11 (Dec 12). Started Dec 15, past due (see progress.md).
-Plan review: **Pending. Human approval is required before coding** (D11: deployment, provider, spend and secrets). Approver: Rand (non-author, because this is Reem's own work) | Date: TO CONFIRM
+Plan review: **Approved** (D11 deployment tier) | Approver: Rand, approval relayed by Reem in chat | Date: 2026-12-15
 
 ## Goal and scope
 
@@ -107,23 +107,35 @@ Steps 3.1 to 3.6 above. The assistant can't do these: they need account access, 
 
 ## Evidence (Passed / Failed / Not run / Blocked; never claim an unexecuted check)
 
-Affected run, `node scripts/harness.mjs test`: NOT RUN
-Full run before review, `node scripts/ci.mjs`: NOT RUN
-Deploy, smoke and phone test: NOT RUN (Reem, after approval)
+Affected run, `npx vitest run src/app/api/cron` on 2026-12-15: PASSED (1 file, 5 tests)
+Full run before review, `node scripts/ci.mjs` on 2026-12-15: PASSED (lint, typecheck, 23 files / 254 Vitest tests, production build includes `ƒ /api/cron/maintenance`)
+`node scripts/harness.mjs check`: OK for PC-S3-08 (7 changed paths)
+Deploy, smoke and phone test: NOT RUN. Reem runs them after merge, using docs/deployment/vercel-demo.md.
+Playwright E2E: NOT RUN (no UI change; PC-S3-07 covers the cross-role smoke)
 
 ## Risk and security review
 
-* **The service-role key in Vercel bypasses RLS.** It is read only in `runCronGeneration`, behind the secret check. It is never logged, never `NEXT_PUBLIC_`, and never returned. The cron calls one RPC only.
-* **The cron URL is public.** It is protected by a constant-time bearer check. A wrong secret gets 401 with a generic message.
-* **Hobby terms.** The demo is noncommercial and uses synthetic data only. If eligibility fails, don't deploy: show the local demo and ask for a hosting decision (RELEASE.md step 5).
-* **Data.** The demo project must hold no real customer data. The seed is synthetic (PC-S2-01).
-* **Open PC-S3-06 concurrency evidence.** The cron and a manual run could overlap. Mitigation: the advisory lock is proven held until commit, and Mahdi's two-session run closes this.
+* **The service-role key in Vercel bypasses RLS.** It is read only in `runCronGeneration` (src/lib/scheduler/service.ts:125), after the constant-time secret check. It is never logged, never `NEXT_PUBLIC_`, and never returned. A route test checks that a 500 response does not echo it.
+* **The cron URL is public.** It is protected by the bearer check. Missing or wrong secrets get 401, and the database is never called (tested).
+* **Hobby terms.** The demo is noncommercial and uses synthetic data only. Eligibility is step 0 of the runbook, and D08 must be settled.
+* **Found while planning: a committed demo password.** `supabase/seed.sql:11` (from PC-S2-01, f60007f) has a real password where `CHANGE-ME` should be. The repo appears readable without signing in, so treat it as public. The runbook forbids using it on the demo. Fixing the file is outside this task's paths and was reported to the lead (Reem).
+* **The seed header says "Never run it on the demo/production database."** The demo still needs synthetic accounts. The runbook makes running the seed an explicit, recorded lead decision with a fresh password.
+* **The PC-S3-06 two-session concurrency run is still open.** If a cron run and a manual run overlap, the advisory lock serializes them. That lock is proven held until commit, but true overlap hasn't been run yet. Mahdi closes this.
 
 ## Developer review guide (the assistant updates this after every run)
 
-Review next: this plan, mainly scope (no deploy-check workflow; evidence goes in vercel-demo.md) and the service-role key in Vercel.
-Developer to fill or decide: plan approval from Rand. Then the human steps in C.
+Review next:
+1. src/app/api/cron/maintenance/route.ts:8: GET only, and it delegates everything to `runCronGeneration`. Check that nothing else is exposed.
+2. vercel.json:3: one cron, `0 3 * * *` UTC. Confirm 05:00 or 06:00 Beirut is fine for the demo.
+3. docs/deployment/vercel-demo.md §1 Seed: running the synthetic seed on the demo project overrides the seed's own header. Confirm this is your decision.
+4. docs/deployment/vercel-demo.md "Known issue": the committed demo password. Decide on the separate fix.
+5. docs/deployment/rollback.md §A "First deploy": there is no earlier deployment, so the fallback is to take down the domain and show the local demo.
+
+Developer to fill or decide:
+* merge after Rand's PR review
+* run the runbook (eligibility, migrations, seed with a new password, leaked-password protection, Vercel env, deploy, smoke, phone test) and fill its evidence lines
+* decide on the seed.sql password fix
 
 ## Handoff
 
-Status: Planned, waiting for plan approval | Files changed: this plan | Next step: Rand approves the plan → the assistant writes the route, test, vercel.json and runbooks → Reem runs the deploy steps.
+Status: Review-ready | Files changed: src/app/api/cron/maintenance/route.ts, src/app/api/cron/maintenance/route.test.ts, vercel.json, docs/deployment/vercel-demo.md, docs/deployment/rollback.md, docs/RELEASE.md, this plan, pr.md | Next step: Rand reviews the PR → merge → Reem runs docs/deployment/vercel-demo.md → PC-S3-07 smoke test on the demo URL.
